@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WebVision · Extrato de Commits</title>
+<style>
+:root{--bg:#0d1117;--panel:#161b22;--panel2:#1c2330;--line:#272f3b;--text:#e6edf3;--muted:#8b97a7;
+--caio:#58a6ff;--gabriel:#3fb950;--guilherme:#f0883e;--add:#3fb950;--del:#f85149;--accent:#58a6ff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+a{color:var(--accent);text-decoration:none}
+.wrap{max-width:980px;margin:0 auto;padding:32px 16px 64px}
+header h1{margin:0;font-size:28px;letter-spacing:-.02em}
+header p{margin:6px 0 0;color:var(--muted)}
+header a{font-size:14px}
+.people{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin:26px 0 20px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;cursor:pointer;text-align:left;color:inherit;font:inherit;border-top:3px solid var(--c);transition:.15s}
+.card:hover{background:var(--panel2)}
+.card.active{outline:2px solid var(--c);background:var(--panel2)}
+.card .n{font-size:30px;font-weight:700;line-height:1.1}
+.card .who{display:flex;align-items:center;gap:8px;font-weight:600;margin-bottom:6px}
+.av{width:28px;height:28px;border-radius:50%;background:var(--c);color:#0d1117;display:grid;place-items:center;font-size:12px;font-weight:700;flex:none}
+.card .sub{color:var(--muted);font-size:13px;margin-top:4px}
+.add{color:var(--add)}.del{color:var(--del)}
+.toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:18px;position:sticky;top:0;background:linear-gradient(var(--bg) 80%,transparent);padding:10px 0;z-index:5}
+.chip{background:var(--panel);border:1px solid var(--line);color:var(--text);border-radius:999px;padding:7px 14px;font:inherit;font-size:14px;cursor:pointer;display:flex;gap:8px;align-items:center}
+.chip i{width:9px;height:9px;border-radius:50%;background:var(--c,var(--muted));display:inline-block}
+.chip b{color:var(--muted);font-weight:500}
+.chip:hover{border-color:var(--muted)}
+.chip.active{background:var(--c,var(--accent));border-color:var(--c,var(--accent));color:#0d1117}
+.chip.active b{color:#0d1117aa}
+.chip.active i{background:#0d1117}
+.search{flex:1;min-width:120px;background:var(--panel);border:1px solid var(--line);border-radius:999px;color:var(--text);padding:8px 14px;font:inherit;font-size:14px}
+.search:focus{outline:2px solid var(--accent);border-color:transparent}
+label.tg{display:flex;gap:6px;align-items:center;color:var(--muted);font-size:13px;cursor:pointer}
+.day{margin-top:26px}
+.day h2{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:0 0 10px;font-weight:600}
+.list{border-left:2px solid var(--line);margin-left:6px}
+.commit{position:relative;margin:0 0 8px 18px;background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--c);border-radius:10px;padding:11px 14px}
+.commit::before{content:"";position:absolute;left:-26px;top:18px;width:10px;height:10px;border-radius:50%;background:var(--c);border:2px solid var(--bg)}
+.msg{font-weight:550;word-break:break-word}
+.meta{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;margin-top:6px;color:var(--muted);font-size:12.5px}
+.sha{font-family:ui-monospace,Menlo,Consolas,monospace;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:1px 7px;color:var(--accent)}
+.by{color:var(--c);font-weight:600}
+.tag{border:1px solid var(--line);border-radius:6px;padding:0 6px;font-size:11.5px}
+.tag.merge{color:#bc8cff;border-color:#bc8cff55}
+.tag.br{color:#d29922;border-color:#d2992255}
+.empty{color:var(--muted);text-align:center;padding:40px 0}
+footer{margin-top:40px;color:var(--muted);font-size:12.5px;text-align:center}
+@media(max-width:520px){.wrap{padding-top:20px}header h1{font-size:23px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>WebVision · Extrato de Commits</h1>
+  <p>Histórico completo de <a href="https://github.com/caiolucas12/webvision" target="_blank" rel="noopener">caiolucas12/webvision</a> · <span id="total"></span></p>
+</header>
+<section class="people" id="people"></section>
+<div class="toolbar">
+  <div id="chips" style="display:contents"></div>
+  <input class="search" id="q" type="search" placeholder="Buscar…" aria-label="Buscar commits">
+  <label class="tg"><input type="checkbox" id="hideMerge"> ocultar merges</label>
+</div>
+<div id="out"></div>
+<footer>Dados extraídos do git (todas as branches, 53 commits). Gerado em 09/12/2026.</footer>
+</div>
+<script>
+const COMMITS = [{"sha": "ec834c3", "author": "Guilherme Henrique", "gitname": "Guilherme Matias", "date": "2026-12-09T19:18:09-03:00", "msg": "Corrige contraste dos comandos e configuração SNMP no Windows", "files": 14, "add": 1044, "merge": false, "main": false, "branches": ["feat/rest-api"], "del": 5}, {"sha": "4e7f38e", "author": "Gabriel Neres", "gitname": "Gabriel Neres", "date": "2026-12-09T12:19:04-03:00", "msg": "Merge pull request #6 from caiolucas12/fix/remover-docker-da-main", "files": 7, "add": 4, "merge": true, "main": true, "branches": ["main"], "del": 146}, {"sha": "f819621", "author": "Gabriel Neres", "gitname": "Gabriel Neres", "date": "2026-12-09T12:06:43-03:00", "msg": "fix(docker): remover arquivos de containerizacao da main", "files": 7, "add": 4, "merge": false, "main": true, "branches": ["main"], "del": 146}, {"sha": "88cc63a", "author": "Gabriel Neres", "gitname": "Gabriel Neres", "date": "2026-12-09T11:54:55-03:00", "msg": "merge: incorporar main (agentes SNMP e descoberta) na containerizacao", "files": 27, "add": 1119, "merge": true, "main": false, "branches": ["feat/containerizacao", "feat/rest-api"], "del": 1}, {"sha": "54f19a5", "author": "Gabriel Neres", "gitname": "Gabriel Neres", "date": "2026-12-09T11:52:42-03:00", "msg": "Merge pull request #5 from caiolucas12/feat/snmp-agentes-descoberta", "files": 31, "add": 1259, "merge": true, "main": true, "branches": ["main"], "del": 3}, {"sha": "9b9cdd9", "author": "Gabriel Neres", "gitname": "Gabriel Neres", "date": "2026-12-09T11:40:18-03:00", "msg": "docs: documento PDF sobre agentes SNMP e descoberta (identidade :upd8)", "files": 2, "add": 91, "merge": false, "main": true, "branches": ["main"], "del": 0}, {"sha": "36870fe", "author": "Gabriel Neres", "gitname": "Gabriel Neres", "date": "2026-12-09T11:21:28-03:00", "msg": "docs(readme): documentar agentes SNMP e descoberta", "files": 1, "add": 13, "merge": false, "main": true, "branches": ["main"], "del": 0}, {"sha": "389351b", "author": "Gabriel Neres", "gitname": "Gabriel Neres", "date": "2026-12-09T11:21:20-03:00", "msg": "feat(frontend): paginas de agentes SNMP e descoberta de dispositivos", "files": 10, "add": 522, "merge": false, "main": true, "branches": ["main"], "del": 0}, {"sha": "944b91a", "author": "Gabriel Neres", "gitname": "Gabriel Neres", "date": "2026-12-09T11:07:10-03:00", "msg": "feat(api): descoberta SNMP por IP, cadastro automatico e geracao de scripts do agente", "files": 8, "add": 288, "merge": false, "main": true, "branches": ["main"], "del": 1}, {"sha": "2f6524b", "author": "Gabriel Neres", "gitname": "Gabriel Neres", "date": "2026-12-09T10:53:02-03:00", "msg": "feat(agentes): scripts de instalacao do agente SNMP (Ubuntu/Debian e Windows) servidos pelo Nginx", "files": 6, "add": 205, "merge": false, "main": true, "branches": ["main"], "del": 0}, {"sha": "af8e690", "author": "Gabriel Neres", "gitname": "Gabriel Neres", "date": "2026-12-09T10:45:16-03:00", "msg": "feat(docker): incluir Dockerfiles, compose e nginx da containerizacao", "files": 6, "add": 140, "merge": false, "main": true, "branches": ["main"], "del": 2}, {"sha": "cb884d8", "author": "Caio Lucas", "gitname": "Caio Lucas", "date": "2026-12-08T22:22:27-03:00", "msg": "docs(docker): documentar execucao com Docker Compose", "files": 1, "add": 162, "merge": false, "main": false, "branches": ["feat/containerizacao", "feat/rest-api"], "del": 53}, {"sha": "d552398", "author": "Caio Lucas", "gitname": "Caio Lucas", "date": "2026-12-08T22:22:18-03:00", "msg": "feat(docker): adaptar configuracoes para ambiente containerizado", "files": 2, "add": 9, "merge": false, "main": false, "branches": ["feat/containerizacao", "feat/rest-api"], "del": 4}, {"sha": "81a1bec", "author": "Caio Lucas", "gitname": "Caio Lucas", "date": "2026-12-08T22:21:48-03:00", "msg": "feat(docker): adicionar containers frontend e backend", "files": 5, "add": 133, "merge": false, "main": false, "branches": ["feat/containerizacao", "feat/rest-api"], "del": 0}, {"sha": "20dd263", "author": "Caio Lucas", "gitname": "Caio Lucas", "date": "2026-12-08T22:07:01-03:00", "msg": "Merge pull request #4 from caiolucas12/feat/snmp", "files": 19, "add": 403, "merge": true, "main": true, "branches": ["main"], "del": 13}, {"sha": "d2fe567", "author": "Gabriel Neres", "gitname": "Gabriel Neres", "date": "2026-12-07T07:42:55-03:00", "msg": "test(snmp): adicionar testes do servico SNMP e documentar uso", "files": 3, "add": 109, "merge": false, "main": true, "branches": ["main"], "del": 0}, {"sha": "90ac9b5", "author": "Gabriel Neres", "gitname": "Gabriel Neres", "date": "2026-12-07T07:42:54-03:00", "msg": "feat(frontend): exibir maquinas virtuais no dashboard", "files": 3, "add": 16, "merge": false, "main": true, "branches": ["main"], "del": 3}, {"sha": "3f53cfe", "author": "Gabriel Neres", "gitname": "Gabriel Neres", "date": "2026-12-07T07:42:54-03:00", "msg": "feat(api): expor configuracao SNMP, coleta sob demanda e KPI de VMs", "files": 5, "add": 24, "merge": false, "main": true, "branches": ["main"], "del": 10}, {"sha": "8a3180b", "author": "Gabriel Neres", "gitname": "Gabriel Neres", "date": "2026-12-07T07:42:54-03:00", "msg": "feat(snmp): implementar coleta SNMP v2c com net-snmp e coletor periodico", "files": 4, "add": 205, "merge": false, "main": true, "branches": ["main"], "del": 0}, {"sha": "e105352", "author": "Gabriel Neres", "gitname": "Gabriel Neres", "date": "2026-12-07T07:42:54-03:00", "msg": "feat(db): adicionar campos de coleta SNMP em dispositivos e leituras", "files": 4, "add": 49, "merge": false, "main": true, "branches": ["main"], "del": 0}, {"sha": "99c7d3c", "author": "Guilherme Henrique", "gitname": "Guilherme Matias", "date": "2026-12-04T15:58:23-03:30", "msg": "Merge pull request #3 from caiolucas12/feat/rest-api", "files": 18, "add": 462, "merge": true, "main": true, "branches": ["main"], "del": 131}, {"sha": "9c2799d", "author": "Guilherme Henrique", "gitname": "Guilherme Matias", "date": "2026-12-04T16:26:29-03:00", "msg": "test(api): adicionar testes de recursos e atualizar exemplos HTTP", "files": 3, "add": 166, "merge": false, "main": true, "branches": ["main"], "del": 123}, {"sha": "afbd27b", "author": "Guilherme Henrique", "gitname": "Guilherme Matias", "date": "2026-12-04T16:26:13-03:00", "msg": "feat(api): implementar configuracoes do sistema", "files": 4, "add": 48, "merge": false, "main": true, "branches": ["main"], "del": 0}, {"sha": "875e8c7", "author": "Guilherme Henrique", "gitname": "Guilherme Matias", "date": "2026-12-04T16:26:12-03:00", "msg": "feat(api): implementar relatorios e indicadores", "files": 4, "add": 77, "merge": false, "main": true, "branches": ["main"], "del": 0}, {"sha": "a5a4784", "author": "Guilherme Henrique", "gitname": "Guilherme Matias", "date": "2026-12-04T16:26:11-03:00", "msg": "feat(api): implementar gerenciamento de alertas", "files": 4, "add": 53, "merge": false, "main": true, "branches": ["main"], "del": 0}, {"sha": "730a812", "author": "Guilherme Henrique", "gitname": "Guilherme Matias", "date": "2026-12-04T16:26:10-03:00", "msg": "feat(api): implementar dispositivos e leituras", "files": 6, "add": 118, "merge": false, "main": true, "branches": ["main"], "del": 8}, {"sha": "a7e1b8c", "author": "Caio Lucas", "gitname": "Caio Lucas", "date": "2026-12-03T11:40:50-03:00", "msg": "Merge pull request #2 from caiolucas12/feat/auth-frontend", "files": 16, "add": 749, "merge": true, "main": true, "branches": ["main"], "del": 98}, {"sha": "895b0e6", "author": "Caio Lucas", "gitname": "Caio Lucas", "date": "2026-12-03T11:25:36-03:00", "msg": "refactor(frontend): integrar alertas relatorios e configuracoes", "files": 3, "add": 44, "merge": false, "main": true, "branches": ["main"], "del": 19}, {"sha": "0e04097", "author": "Caio Lucas", "gitname": "Caio Lucas", "date": "2026-12-03T11:25:22-03:00", "msg": "refactor(frontend): integrar dashboard e dispositivos com API", "files": 2, "add": 25, "merge": false, "main": true, "branches": ["main"], "del": 13}, {"sha": "bb462a3", "author": "Caio Lucas", "gitname": "Caio Lucas", "date": "2026-12-01T23:28:06-03:00", "msg": "feat(frontend): implementar controle de sessao e logout", "files": 1, "add": 44, "merge": false, "main": true, "branches": ["main"], "del": 21}, {"sha": "5ab82ef", "author": "Caio Lucas", "gitname": "Caio Lucas", "date": "2026-12-01T23:27:40-03:00", "msg": "feat(frontend): integrar login e cadastro com API", "files": 6, "add": 391, "merge": false, "main": true, "branches": ["main"], "del": 43}, {"sha": "a084ba3", "author": "Caio Lucas", "gitname": "Caio Lucas", "date": "2026-11-30T20:50:11-03:00", "msg": "Merge pull request #1 from caiolucas12/feature/backend-infraestrutura-banco", "files": 29, "add": 2753, "merge": true, "main": true, "branches": ["main"], "del": 71}, {"sha": "5d2fbf6", "author": "Gabriel Neres", "gitname": "Gabriel Neres", "date": "2026-11-30T16:15:31-03:00", "msg": "feat(server): criar servidor express e conexao com banco", "files": 13, "add": 727, "merge": false, "main": true, "branches": ["main"], "del": 0}, {"sha": "a84472c", "author": "Gabriel Neres", "gitname": "Gabriel Neres", "date": "2026-11-30T15:47:47-03:00", "msg": "feat(db): adicionar migrations e seed inicial", "files": 12, "add": 1035, "merge": false, "main": true, "branches": ["main"], "del": 1}, {"sha": "75c4c60", "author": "Gabriel Neres", "gitname": "Gabriel Neres", "date": "2026-11-30T15:41:17-03:00", "msg": "feat(db): criar schema e relacionamentos do prisma", "files": 1, "add": 87, "merge": false, "main": true, "branches": ["main"], "del": 0}, {"sha": "b547559", "author": "Gabriel Neres", "gitname": "Gabriel Neres", "date": "2026-11-30T15:40:11-03:00", "msg": "chore: configurar ambiente e dependencias do backend", "files": 4, "add": 905, "merge": false, "main": true, "branches": ["main"], "del": 71}, {"sha": "effbd5c", "author": "Caio Lucas", "gitname": "Caio Lucas", "date": "2026-11-30T10:38:10-03:00", "msg": "feat(auth): implementar JWT e protecao de rotas", "files": 2, "add": 71, "merge": false, "main": true, "branches": ["main"], "del": 2}, {"sha": "2afc23d", "author": "Caio Lucas", "gitname": "Caio Lucas", "date": "2026-11-30T10:08:05-03:00", "msg": "feat(auth): implementar cadastro e login com bcrypt", "files": 2, "add": 174, "merge": false, "main": true, "branches": ["main"], "del": 0}, {"sha": "617ee80", "author": "Caio Lucas", "gitname": "Caio Lucas", "date": "2026-10-07T22:00:49-03:00", "msg": "feat: adiciona módulos JS, páginas completas e atualiza assets", "files": 24, "add": 1764, "merge": false, "main": true, "branches": ["main"], "del": 367}, {"sha": "1d3d6be", "author": "Caio Lucas", "gitname": "Caio Lucas", "date": "2026-09-24T20:16:14-03:00", "msg": "chore: adicionar package-lock.json", "files": 1, "add": 1521, "merge": false, "main": true, "branches": ["main"], "del": 0}, {"sha": "8895d58", "author": "Caio Lucas", "gitname": "Caio Lucas", "date": "2026-09-24T20:15:37-03:00", "msg": "refactor: substituir request.html por request.http com todos os endpoints da API", "files": 2, "add": 142, "merge": false, "main": true, "branches": ["main"], "del": 951}, {"sha": "869cb9c", "author": "Caio Lucas", "gitname": "Caio Lucas", "date": "2026-09-24T11:16:40-03:00", "msg": "feat: adicionar request.html com gerenciador de dados via json-server", "files": 8, "add": 993, "merge": false, "main": true, "branches": ["main"], "del": 0}, {"sha": "5c415b0", "author": "Caio Lucas", "gitname": "Caio Lucas", "date": "2026-09-24T11:03:05-03:00", "msg": "feat: substituir dados fictícios por carregamento dinâmico via db.json", "files": 6, "add": 497, "merge": false, "main": true, "branches": ["main"], "del": 334}, {"sha": "05c7ef8", "author": "Caio Lucas", "gitname": "Caio Lucas", "date": "2026-08-23T00:18:41-03:00", "msg": "Fix project name in README", "files": 1, "add": 1, "merge": false, "main": true, "branches": ["main"], "del": 1}, {"sha": "68da62b", "author": "Caio Lucas", "gitname": "Caio Lucas", "date": "2026-08-23T00:18:23-03:00", "msg": "README correto segundo o template", "files": 1, "add": 28, "merge": false, "main": true, "branches": ["main"], "del": 15}, {"sha": "9c61b5c", "author": "Gabriel Neres", "gitname": "gabri", "date": "2026-08-22T23:47:35-03:00", "msg": "chore: correção de bugs para funcionamento e incrementação de telas e estrutura para apresentação de protótipo", "files": 2, "add": 0, "merge": false, "main": true, "branches": ["main"], "del": 924}, {"sha": "dd1abd1", "author": "Caio Lucas", "gitname": "Caio Lucas", "date": "2026-08-22T23:59:25-03:00", "msg": "Add files via upload", "files": 1, "add": 0, "merge": false, "main": true, "branches": ["main"], "del": 0}, {"sha": "2521527", "author": "Gabriel Neres", "gitname": "gabri", "date": "2026-08-22T23:49:28-03:00", "msg": "chore: correção de bugs para funcionamento e incrementação de telas e estrutura para apresentação de protótipo", "files": 7, "add": 2532, "merge": false, "main": true, "branches": ["main"], "del": 0}, {"sha": "4d1362b", "author": "Caio Lucas", "gitname": "Caio Lucas", "date": "2026-08-22T23:11:04-03:00", "msg": "Refactor README for clarity and updated instructions", "files": 1, "add": 1, "merge": false, "main": true, "branches": ["main"], "del": 78}, {"sha": "dffa04e", "author": "Caio Lucas", "gitname": "Caio Lucas", "date": "2026-08-22T23:09:48-03:00", "msg": "Update project structure in README", "files": 1, "add": 2, "merge": false, "main": true, "branches": ["main"], "del": 4}, {"sha": "995e36e", "author": "Caio Lucas", "gitname": "Caio Lucas", "date": "2026-08-22T23:05:02-03:00", "msg": "Add initial README for Web Vision project", "files": 1, "add": 102, "merge": false, "main": true, "branches": ["main"], "del": 0}, {"sha": "ed4b841", "author": "Caio Lucas", "gitname": "Caio Lucas", "date": "2026-08-22T23:04:22-03:00", "msg": "Add base styles for dark theme and layout", "files": 1, "add": 796, "merge": false, "main": true, "branches": ["main"], "del": 0}, {"sha": "3367fd7", "author": "Caio Lucas", "gitname": "Caio Lucas", "date": "2026-08-22T23:00:34-03:00", "msg": "Add initial HTML structure for dashboard", "files": 1, "add": 133, "merge": false, "main": true, "branches": ["main"], "del": 0}];
+const PEOPLE = [
+  {name:'Caio Lucas', color:'var(--caio)'},
+  {name:'Gabriel Neres', color:'var(--gabriel)'},
+  {name:'Guilherme Henrique', color:'var(--guilherme)'}
+];
+const col = n => PEOPLE.find(p=>p.name===n).color;
+const ini = n => n.split(' ').map(s=>s[0]).join('');
+const state = {who:'all', q:'', hideMerge:false};
+const $ = id => document.getElementById(id);
+const fmtDay = d => new Date(d+'T12:00:00').toLocaleDateString('pt-BR',{weekday:'long',day:'2-digit',month:'long',year:'numeric'});
+const fmtTime = iso => iso.slice(11,16);
+const dayKey = iso => iso.slice(0,10);
+
+function stats(list){return list.reduce((a,c)=>({n:a.n+1,add:a.add+c.add,del:a.del+c.del}),{n:0,add:0,del:0})}
+$('total').textContent = COMMITS.length+' commits · '+PEOPLE.length+' pessoas';
+
+function renderPeople(){
+  $('people').innerHTML = PEOPLE.map(p=>{
+    const s = stats(COMMITS.filter(c=>c.author===p.name));
+    return `<button class="card ${state.who===p.name?'active':''}" style="--c:${p.color}" data-who="${p.name}">
+      <div class="who"><span class="av">${ini(p.name)}</span>${p.name}</div>
+      <div class="n">${s.n}</div>
+      <div class="sub">commits · <span class="add">+${s.add}</span> <span class="del">−${s.del}</span></div></button>`}).join('');
+  const chips = [{name:'all',label:'Todos',n:COMMITS.length}].concat(PEOPLE.map(p=>({name:p.name,label:p.name,color:p.color,n:COMMITS.filter(c=>c.author===p.name).length})));
+  $('chips').innerHTML = chips.map(c=>`<button class="chip ${state.who===c.name?'active':''}" ${c.color?`style="--c:${c.color}"`:''} data-who="${c.name}"><i></i>${c.label} <b>${c.n}</b></button>`).join('');
+}
+function render(){
+  renderPeople();
+  const q = state.q.toLowerCase();
+  const list = COMMITS.filter(c=>(state.who==='all'||c.author===state.who)
+    && (!state.hideMerge||!c.merge)
+    && (!q||c.msg.toLowerCase().includes(q)||c.sha.includes(q)))
+    .sort((a,b)=>new Date(b.date)-new Date(a.date));
+  if(!list.length){$('out').innerHTML='<div class="empty">Nenhum commit encontrado.</div>';return}
+  const groups = {};
+  list.forEach(c=>(groups[dayKey(c.date)] ||= []).push(c));
+  $('out').innerHTML = Object.keys(groups).sort().reverse().map(d=>`
+    <section class="day"><h2>${fmtDay(d)} · ${groups[d].length} commit${groups[d].length>1?'s':''}</h2>
+    <div class="list">${groups[d].map(c=>`
+      <article class="commit" style="--c:${col(c.author)}">
+        <div class="msg"></div>
+        <div class="meta">
+          <span class="sha">${c.sha}</span>
+          <span class="by">${c.author}</span>
+          <span>${fmtTime(c.date)}</span>
+          <span>${c.files} arq. <span class="add">+${c.add}</span> <span class="del">−${c.del}</span></span>
+          ${c.merge?'<span class="tag merge">merge</span>':''}
+          ${c.main?'':c.branches.map(b=>`<span class="tag br">${b}</span>`).join('')}
+        </div></article>`).join('')}</div></section>`).join('');
+  // inserir mensagens como texto (evita HTML injetado)
+  const msgs = $('out').querySelectorAll('.msg'); let i=0;
+  Object.keys(groups).sort().reverse().forEach(d=>groups[d].forEach(c=>{msgs[i++].textContent=c.msg}));
+}
+document.addEventListener('click',e=>{
+  const b = e.target.closest('[data-who]'); if(!b) return;
+  state.who = (state.who===b.dataset.who && b.classList.contains('card')) ? 'all' : b.dataset.who;
+  render();
+});
+$('q').addEventListener('input',e=>{state.q=e.target.value;render()});
+$('hideMerge').addEventListener('change',e=>{state.hideMerge=e.target.checked;render()});
+render();
+</script>
+</body>
+</html>
